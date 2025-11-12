@@ -1,59 +1,336 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Laporan Filament
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Muhammad Zaidan Ahbab 4523210081
 
-## About Laravel
+## Installation
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+### 1. Install Filament ke Project
+```bash
+composer require filament/filament:"^3.3" -W
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+php artisan filament:install --panels #isi dengan admin
+```
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+### 2. Buat User Admin Untuk Login Filament
+```bash
+php artisan make:filament-user
+```
+<img width="1918" height="1078" alt="image" src="https://github.com/user-attachments/assets/e4b3dff9-3c7d-44b1-bbe7-0ad05a83f880" />
 
-## Learning Laravel
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework. You can also check out [Laravel Learn](https://laravel.com/learn), where you will be guided through building a modern Laravel application.
+### 3. Buat Resource Menu
+1. Wartawan
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+   ```bash
+   php artisan make:filament-resource Wartawan --generate 
+   ```
+2. News
+   ```bash
+   php artisan make:filament-resource News --generate 
+   ```
+3. Komentar
+   ```bash
+   php artisan make:filament-resource Komentar --generate 
+   ```
 
-## Laravel Sponsors
+   ##### Maka akan muncul menu admin dari ketiga tersebut.
+   <img width="1918" height="1077" alt="image" src="https://github.com/user-attachments/assets/0a51cec9-2ea2-4cba-823a-72d5cb6ccd7a" />
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
 
-### Premium Partners
+## Edit Resource
+### 1. Wartawan
+```bash
+<?php
 
-- **[Vehikl](https://vehikl.com)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Redberry](https://redberry.international/laravel-development)**
-- **[Active Logic](https://activelogic.com)**
+namespace App\Filament\Resources;
 
-## Contributing
+use App\Filament\Resources\WartawanResource\Pages;
+use App\Models\Wartawan;
+use Filament\Forms\Components\TextInput;
+use Filament\Forms\Form;
+use Filament\Resources\Resource;
+use Filament\Tables;
+use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Table;
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+class WartawanResource extends Resource
+{
+    protected static ?string $model = Wartawan::class;
 
-## Code of Conduct
+    protected static ?string $navigationIcon = 'heroicon-o-newspaper';
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+    public static function form(Form $form): Form
+    {
+        return $form
+            ->schema([
+                TextInput::make('nama')
+                    ->required()
+                    ->maxLength(255)
+                    ->label('Nama')
+                    ->placeholder('Masukkan nama wartawan')
+                    ->helperText('Maksimal 255 Karakter'),
+                TextInput::make('email')
+                    ->required()
+                    ->maxLength(255)
+                    ->email()
+                    ->label('Email')
+                    ->placeholder('Masukkan email wartawan')
+                    ->helperText('Maksimal 255 Karakter'),
+            ]);
+    }
 
-## Security Vulnerabilities
+    public static function table(Table $table): Table
+    {
+        return $table
+            ->columns(components: [
+                TextColumn::make('nama')
+                    ->label('Nama')
+                    ->sortable()
+                    ->searchable(),
+                TextColumn::make('email')
+                    ->label('Email')
+                    ->sortable()
+                    ->searchable(),
+            ])
+            ->filters([
+                //
+            ])
+            ->actions([
+                Tables\Actions\EditAction::make(),
+                Tables\Actions\DeleteAction::make(),
+            ])
+            ->bulkActions([
+                Tables\Actions\BulkActionGroup::make([
+                    Tables\Actions\DeleteBulkAction::make(),
+                ]),
+            ]);
+    }
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+    public static function getRelations(): array
+    {
+        return [
+            //
+        ];
+    }
 
-## License
+    public static function getPages(): array
+    {
+        return [
+            'index' => Pages\ListWartawans::route('/'),
+            'create' => Pages\CreateWartawan::route('/create'),
+            'edit' => Pages\EditWartawan::route('/{record}/edit'),
+        ];
+    }
+}
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+```
+
+### 2. News
+```bash
+<?php
+
+namespace App\Filament\Resources;
+
+use App\Filament\Resources\NewsResource\Pages;
+use App\Models\News;
+use Filament\Forms\Components\RichEditor;
+use Filament\Forms\Components\Select;
+use Filament\Forms\Components\TextInput;
+use Filament\Forms\Form;
+use Filament\Resources\Resource;
+use Filament\Tables;
+use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Table;
+use Illuminate\Support\HtmlString;
+
+class NewsResource extends Resource
+{
+    protected static ?string $model = News::class;
+
+    protected static ?string $navigationIcon = 'heroicon-o-rectangle-stack';
+
+    public static function form(Form $form): Form
+    {
+        return $form
+            ->schema([
+                TextInput::make('judul')
+                    ->required()
+                    ->maxLength(255)
+                    ->label('Judul Berita')
+                    ->placeholder('Masukkan judul berita')
+                    ->helperText('Maksimal 255 Karakter'),
+                TextInput::make('ringkasan')
+                    ->required()
+                    ->maxLength(255)
+                    ->label('Ringkasan Berita')
+                    ->placeholder('Masukkan ringkasan berita')
+                    ->helperText('Maksimal 255 Karakter'),
+                Select::make('wartawan_id')
+                    ->relationship('wartawan', 'nama')
+                    ->required()
+                    ->searchable()
+                    ->preload()
+                    ->label('Wartawan'),
+                RichEditor::make('isi')
+                    ->required()
+                    ->columnSpanFull()
+                    ->placeholder('Masukkan isi berita')
+                    ->label('Isi Berita'),
+            ]);
+    }
+
+    public static function table(Table $table): Table
+    {
+        return $table
+            ->columns([
+                TextColumn::make('wartawan.nama')
+                    ->label('Nama Wartawan')
+                    ->sortable()
+                    ->searchable(),
+                TextColumn::make('judul')
+                    ->label('Judul Berita')
+                    ->sortable()
+                    ->searchable(),
+                TextColumn::make('isi')
+                    ->label('Isi Berita')
+                    ->limit(30)
+                    ->formatStateUsing(fn (string $state): HtmlString => new HtmlString($state))
+                    ->sortable()
+                    ->searchable(),
+                TextColumn::make('ringkasan')
+                    ->label('Ringkasan Berita')
+                    ->limit(30)
+                    ->sortable()
+                    ->searchable(),
+            ])
+            ->filters([
+                //
+            ])
+            ->actions([
+                Tables\Actions\EditAction::make(),
+                Tables\Actions\DeleteAction::make(),
+            ])
+            ->bulkActions([
+                Tables\Actions\BulkActionGroup::make([
+                    Tables\Actions\DeleteBulkAction::make(),
+                ]),
+            ]);
+    }
+
+    public static function getRelations(): array
+    {
+        return [
+            //
+        ];
+    }
+
+    public static function getPages(): array
+    {
+        return [
+            'index' => Pages\ListNews::route('/'),
+            'create' => Pages\CreateNews::route('/create'),
+            'edit' => Pages\EditNews::route('/{record}/edit'),
+        ];
+    }
+}
+
+```
+
+### 3. Komentar
+```bash
+<?php
+
+namespace App\Filament\Resources;
+
+use App\Filament\Resources\KomentarResource\Pages;
+use App\Models\Komentar;
+use Filament\Forms\Components\Select;
+use Filament\Forms\Components\TextInput;
+use Filament\Forms\Form;
+use Filament\Resources\Resource;
+use Filament\Tables;
+use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Table;
+
+class KomentarResource extends Resource
+{
+    protected static ?string $model = Komentar::class;
+
+    protected static ?string $navigationIcon = 'heroicon-o-chat-bubble-oval-left-ellipsis';
+
+    public static function form(Form $form): Form
+    {
+        return $form
+            ->schema([
+                TextInput::make('nama')
+                    ->label('Nama Komentar')
+                    ->required()
+                    ->maxLength(255)
+                    ->placeholder('Masukkan nama komentar')
+                    ->helperText('Maksimal 255 Karakter'),
+                Select::make('news_id')
+                    ->label('Judul Berita')
+                    ->relationship('news', 'judul')
+                    ->required()
+                    ->searchable()
+                    ->preload(),
+                TextInput::make('isi')
+                    ->label('Isi Komentar')
+                    ->required()
+                    ->maxLength(255)
+                    ->placeholder('Masukkan isi komentar')
+                    ->helperText('Maksimal 255 Karakter'),
+            ]);
+    }
+
+    public static function table(Table $table): Table
+    {
+        return $table
+            ->columns([
+                TextColumn::make('nama')
+                    ->label('Nama Komentar')
+                    ->sortable()
+                    ->searchable(),
+                TextColumn::make('news.judul')
+                    ->label('Judul Berita')
+                    ->sortable()
+                    ->searchable(),
+                TextColumn::make('isi')
+                    ->label('Isi Komentar')
+                    ->limit(50)
+                    ->sortable()
+                    ->searchable(),
+            ])
+            ->filters([
+                //
+            ])
+            ->actions([
+                // Tables\Actions\EditAction::make(),
+                Tables\Actions\DeleteAction::make(),
+            ])
+            ->bulkActions([
+                Tables\Actions\BulkActionGroup::make([
+                    Tables\Actions\DeleteBulkAction::make(),
+                ]),
+            ]);
+    }
+
+    public static function getRelations(): array
+    {
+        return [
+            //
+        ];
+    }
+
+    public static function getPages(): array
+    {
+        return [
+            'index' => Pages\ListKomentars::route('/'),
+            'create' => Pages\CreateKomentar::route('/create'),
+            // 'edit' => Pages\EditKomentar::route('/{record}/edit'),
+        ];
+    }
+}
+
+```
+<img width="1917" height="1078" alt="image" src="https://github.com/user-attachments/assets/576d0b64-0055-4f66-8ebd-d0f85ea3dd72" />
